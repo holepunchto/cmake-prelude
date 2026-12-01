@@ -792,35 +792,26 @@ function(_prelude_add_exports_target name)
   set(executable "$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>")
 
   if(WIN32)
-    set(library "$<OR:$<STREQUAL:$<TARGET_PROPERTY:TYPE>,SHARED_LIBRARY>,$<STREQUAL:$<TARGET_PROPERTY:TYPE>,MODULE_LIBRARY>>")
+    set(linked "$<IN_LIST:$<TARGET_PROPERTY:TYPE>,EXECUTABLE;SHARED_LIBRARY;MODULE_LIBRARY>")
 
-    set(options ${symbols})
+    list(TRANSFORM symbols PREPEND "/EXPORT:")
+    list(JOIN symbols "\n" symbols)
 
-    list(TRANSFORM options PREPEND "/EXPORT:")
-    list(JOIN options "\n" options)
-    list(JOIN symbols "\n  " symbols)
+    file(CONFIGURE OUTPUT "${file}.rsp" CONTENT "${symbols}\n" @ONLY)
 
-    file(CONFIGURE OUTPUT "${file}.def" CONTENT "EXPORTS\n  ${symbols}\n" @ONLY)
-    file(CONFIGURE OUTPUT "${file}.rsp" CONTENT "${options}\n" @ONLY)
-
-    # CMake only applies module definition files to executables that have
-    # ENABLE_EXPORTS, so executables are given the exports as linker options
-    # instead, read from a response file to keep the command line short. Object
-    # libraries reject module definition files, so only libraries that link get
-    # one.
-    target_sources(
-      ${target}
-      INTERFACE
-        "$<${library}:${file}.def>"
-    )
-
+    # The exports are given as linker options rather than module definition
+    # files. CMake ignores module definition files on executables without
+    # ENABLE_EXPORTS, and drops those that a library gets from its link
+    # dependencies when it reads the sources of a target that also links them,
+    # as through $<TARGET_PROPERTY:name,SOURCES>. They're read from a response
+    # file to keep the command line short, and only given to targets that link.
     target_link_options(
       ${target}
       INTERFACE
-        "$<${executable}:@${file}.rsp>"
+        "$<${linked}:@${file}.rsp>"
     )
 
-    set(files "${file}.def" "${file}.rsp")
+    set(files "${file}.rsp")
   elseif(APPLE)
     list(TRANSFORM symbols PREPEND "_")
     list(JOIN symbols "\n" symbols)
