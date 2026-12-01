@@ -10,4 +10,5 @@ build('executable-exports', {
   name: 'executable-exports in a path with a comma',
   build: 'build/comma, path'
 })
+build('linked-library-exports')
 install('package/producer', 'package/consumer', { name: 'package' })
