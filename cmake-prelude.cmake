@@ -419,7 +419,7 @@ function(add_library_targets name)
     _prelude_remove_unused_code(${name}_shared)
 
     if(ARGV_STRIP)
-      _prelude_strip(${name}_shared)
+      strip_target(${name}_shared)
     endif()
 
     list(APPEND targets ${name}_shared)
@@ -596,7 +596,7 @@ function(add_executable_target name)
   _prelude_remove_unused_code(${target})
 
   if(ARGV_STRIP)
-    _prelude_strip(${target})
+    strip_target(${target})
   endif()
 
   if(ARGV_RPATH AND shared AND NOT WIN32)
@@ -666,7 +666,7 @@ function(_prelude_remove_unused_code target)
 endfunction()
 
 # Removes the symbols that aren't exported from release builds.
-function(_prelude_strip target)
+function(strip_target target)
   if(APPLE)
     target_link_options(
       ${target}
