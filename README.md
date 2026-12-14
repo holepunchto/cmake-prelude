@@ -80,6 +80,10 @@ Release builds remove unused code. Unless `STRIP` is off, they also strip symbol
 
 Unless `INSTALL` is off, the executable is installed to `DESTINATION`, which defaults to `CMAKE_INSTALL_BINDIR`, and unless `EXPORT` is also off, added to the `<name>` package. Like libraries, it is installed once the calling directory has been processed.
 
+#### `strip_target(<target>)`
+
+Strips the symbols that aren't exported from release builds of a shared library or executable, as `STRIP` does. Use it for a target created elsewhere, such as by another project, that is built without `STRIP`.
+
 ### Packages
 
 Turn `EXPORT` off for targets that depend on targets that can't be exported, such as imported targets without a package of their own. The files are then still installed, but not as part of a package.
