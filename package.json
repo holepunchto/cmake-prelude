@@ -1,6 +1,6 @@
 {
   "name": "cmake-prelude",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "description": "Common CMake patterns for Holepunch projects",
   "files": [
     "*.cmake"
